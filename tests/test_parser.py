@@ -184,3 +184,37 @@ def test_wizzair_delay(name, start):
     book, news = run("wizz", name)
     assert news == [NEW, NEW, CHANGED]
     assert [i["kezd"][:16] for i in book.listing(NOW)] == ["2027-01-19T06:00", start]
+
+
+def stays(book):
+    return [(i["cim"], i["kezd"][:16], i["vege"][:16], i.get("hely")) for i in book.listing(NOW)]
+
+
+def test_booking():
+    book, news = run("booking")
+    assert stays(book) == [("Minta Residences", "2027-02-28T14:00", "2027-03-02T11:00", "Minta utca 2, Mintaváros, 22408, Szerbia")]
+    book, news = run("booking", "booking_moved", "booking_reminder")
+    assert news == [NEW, CHANGED]
+    assert stays(book) == [("Minta Residences", "2027-03-01T14:00", "2027-03-03T11:00", "Minta utca 2, Mintaváros, 22408, Szerbia")]
+    assert "1111" not in str(book.items)  # the PIN is not kept
+    assert stays(run("booking_reminder")[0])[0][0] == "Minta Residences"
+    assert parse("booking_ad") == []
+
+
+def test_booking_cancelled():
+    book, news = run("booking_en")
+    assert stays(book) == [("Minta Chic", "2027-04-30T14:00", "2027-05-02T11:00", "28 Minta, Novi Sad, 21000, Serbia")]
+    book, news = run("booking_en", "booking_cancelled")
+    assert news == [NEW, CANCELLED] and book.items == {}
+
+
+def test_airbnb():
+    book, news = run("airbnb", "airbnb_reminder")
+    assert news == [NEW]
+    assert stays(book) == [("Minta, Stanza doppia", "2027-07-11T13:00", "2027-07-14T10:00", "Via Minta, 4, 00185 Roma RM, Italy")]
+    book, news = run("airbnb", "airbnb_reminder", "airbnb_cancelled")
+    assert news == [NEW, CANCELLED] and book.items == {}
+    assert parse("airbnb_request") == []
+    # no year in the mail: at the end of December it is the next one
+    (item,) = parse("airbnb_old", datetime(2026, 12, 20, tzinfo=TZ))
+    assert item["cim"] == "2-Minta & Peace Central Szeged" and item["kezd"].year == item["vege"].year == 2027

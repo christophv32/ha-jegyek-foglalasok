@@ -94,4 +94,30 @@ MAILS = {
     "ryanair": ("Itinerary@ryanair.com", "Ryanair Utazási segéd",
         "myRyanair Rendeltetési hely:: Nürnberg Foglalási szám: QWE12X Az Ön járatának információja Nürnberg FR1234 Budapest - Nürnberg 08/02/2027 Indulás - 06:50 Érkezés - 08:15 (BUD) - (NUE) "
         "Budapest FR1235 Nürnberg - Budapest 11/02/2027 Indulás - 16:45 Érkezés - 18:05 (NUE) - (BUD) Utas(ok): Úr MINTA JÁNOS ● Odaút: FR1234 Bizonylat: 12883.00 HUF", [], ""),
+    "booking": ("noreply@booking.com", "🛄 Köszönjük! Minta Residences-beli foglalása visszaigazolva",
+        "Visszaigazolás száma: 1234567890 PIN: 1111 (Bizalmas) Köszönjük, Mária! Mintavárosban lefoglalt szállását visszaigazolták. A szállásadó Minta Residences már várja, hogy február 28. legyen. "
+        "2027. február 24., 23:59-ig (CEST) INGYEN lemondhatja Minta Residences Foglalás részletei Bejelentkezés 2027. február 28. (V) (14:00 - 22:00) Kijelentkezés 2027. március 2. (K) (08:30 - 11:00) "
+        "Az Ön foglalása 2 éjszaka, 1 szoba Elhelyezkedés Minta utca 2, Mintaváros, 22408, Szerbia Telefon +360000000 Lemondási díj", [], ""),
+    "booking_moved": ("noreply@booking.com", "Értesítés az Ön Minta Residences-beli foglalásáról",
+        "Visszaigazolás száma: 1234567890 PIN-kód: 1111 Foglalását sikeresen módosítottuk 2027. január 14. (Cs) a foglalás módosításának időpontja Bejelentkezés 2027. március 1. (H) (14:00 - 22:00) "
+        "Kijelentkezés 2027. március 3. (Sze) (08:30 - 11:00) 1 Standard stúdió Lemondás esetén", [], ""),
+    "booking_reminder": ("noreply@booking.com", "Ne feledje: útja már a küszöbön van",
+        "Visszaigazolás száma: 1234567890 PIN: 1111 Készen áll Minta Residences szálláshelyére? Visszaigazolási szám 1234567890 PIN-kód 1111 Bejelentkezés 2027. márc. 1. (H) 14:00 órától 22:00 óráig "
+        "Kijelentkezés 2027. márc. 3. (Sze) 08:30 órától 11:00 óráig Foglalás kezelése", [], ""),
+    "booking_en": ("noreply@booking.com", "🛄 Thanks! Your booking is confirmed at Minta Chic",
+        "Confirmation: 2234567890 PIN: 1111 Thanks! You can cancel for FREE until 28 April 2027 23:59 [CEST]. Reservation details Check-in Friday 30 April 2027 (14:00 - 20:00) Check-out Sunday 2 May 2027 (until 11:00) "
+        "Your reservation 2 nights Location 28 Minta, Novi Sad, 21000, Serbia Phone +38100000", [], ""),
+    "booking_cancelled": ("noreply@booking.com", "Booking cancelled for Minta Chic",
+        "Confirmation number: 2234567890 PIN code: 1111 Your booking has been successfully cancelled for free Check-in Friday 30 April 2027 Check-out Sunday 2 May 2027 Booking number 2234567890", [], ""),
+    "booking_ad": ("email.campaign@sg.booking.com", "Mária, válasszon egy szállást Újvidéken", "Bejelentkezés 2027. ápr. 30. (P) Kijelentkezés 2027. máj. 3. (H) Keresés folytatása", [], ""),
+    "airbnb": ("automated@airbnb.com", "Confirmed: Your reservation for 11–14 Jul",
+        "You’re all set for Roma \u00ad \u00ad You’re all set for Roma Minta, Stanza doppia Room hosted by Minta Check-in Sun 11 Jul After 13:00 Checkout Wed 14 Jul By 10:00 Address Via Minta, 4, 00185 Roma RM", [], ""),
+    "airbnb_reminder": ("automated@airbnb.com", "Reservation reminder – 11 July 2027",
+        "Pack your bags! It’s almost time for your trip to Rome, Italy. Minta, Stanza doppia Room hosted by Minta Check-in Sun 11 Jul After 13:00 Checkout Wed 14 Jul By 10:00 "
+        "Address Via Minta, 4, 00185 Roma RM, Italy Get directions View full itinerary Guests 2 adults Reservation code HMTESTTEST Change reservation", [], ""),
+    "airbnb_old": ("automated@airbnb.com", "Reservation confirmed for Szeged",
+        "You’re all set for Szeged 2-Minta & Peace Central Szeged Entire home/flat hosted by Minta Check-in Sat 2 Jan 15:00 Checkout Mon 4 Jan 11:00 Guests 2 adults Reservation code: HMTESTTES2", [], ""),
+    "airbnb_cancelled": ("automated@airbnb.com", "Airbnb Reservation Cancelled",
+        "Your reservation has been cancelled Reservation cancelled Minta, Stanza doppia 11–14 Jul 2 adults We've sent your refund to VISA. Free cancellation before 14:00 on 26 May.", [], ""),
+    "airbnb_request": ("automated@airbnb.com", "Booking request sent for Minta", "Your request was sent This is not a confirmed booking – at least not yet. Minta Room hosted by Minta Dates Sunday 11 July 2027 Wednesday 14 July 2027", [], ""),
 }
