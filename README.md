@@ -93,6 +93,8 @@ A már meglévő leveleid közül csak a legutolsót dolgozza fel, a lista az ú
 
 Irányítópult → szerkesztés → **Kártya hozzáadása → Jegyek és foglalások**.
 
+> **Nem látod a kártyát?** Előbb az integrációt kell hozzáadni a **Beállítások → Eszközök és szolgáltatások** alatt, a HACS csak letölti. Utána frissítsd az oldalt, telefonon zárd be és nyisd meg az alkalmazást. A kártya magától bekerül a **Beállítások → Irányítópultok → ⋮ → Erőforrások** közé. Ha az erőforrásaidat YAML-ban vezeted, neked kell felvenned: `/jegyek_foglalasok/jegyek-foglalasok-card.js`, típusa `module`.
+
 <img src="images/szerkeszto.png" alt="A kártya szerkesztője" width="640">
 
 ```yaml
@@ -187,7 +189,7 @@ logger:
     custom_components.jegyek_foglalasok: debug
 ```
 
-Nem látszik a kártya? Frissítsd az oldalt Ctrl+F5-tel, telefonon zárd be és nyisd meg az alkalmazást.
+Nem látszik a kártya? Lásd a [Kártya](#kártya) résznél.
 
 ## Licenc
 
