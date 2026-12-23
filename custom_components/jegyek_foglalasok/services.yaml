@@ -1,0 +1,50 @@
+hozzaadas:
+  fields:
+    cim:
+      required: true
+      example: Koncert
+      selector:
+        text:
+    kezd:
+      required: true
+      example: "2027-05-20 19:00:00"
+      selector:
+        datetime:
+    vege:
+      selector:
+        datetime:
+    egesz_nap:
+      default: false
+      selector:
+        boolean:
+    tipus:
+      default: egyeb
+      selector:
+        select:
+          translation_key: tipus
+          mode: dropdown
+          options: [repulo, vonat, busz, hajo, szallas, esemeny, etterem, idopont, auto, egyeb]
+    hely:
+      selector:
+        text:
+    ulohely:
+      selector:
+        text:
+    kod:
+      selector:
+        text:
+    szolgaltato:
+      selector:
+        text:
+    megjegyzes:
+      selector:
+        text:
+          multiline: true
+torles:
+  fields:
+    id:
+      required: true
+      example: kezi-0123456789ab
+      selector:
+        text:
+teszt:

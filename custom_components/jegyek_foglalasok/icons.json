@@ -1,0 +1,7 @@
+{
+  "services": {
+    "hozzaadas": { "service": "mdi:ticket-confirmation" },
+    "torles": { "service": "mdi:ticket-outline" },
+    "teszt": { "service": "mdi:test-tube" }
+  }
+}

@@ -1,0 +1,133 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Tickets and bookings",
+        "description": "Flights, trains, theatre, accommodation and appointments in one place, from your mails. Your mails do not leave Home Assistant.",
+        "data": {
+          "imap_entries": "Watched mailboxes",
+          "setup_imap": "Set up IMAP for me",
+          "show_codes": "Show booking codes"
+        },
+        "data_description": {
+          "imap_entries": "The accounts added with the IMAP integration that receive your tickets and bookings. Leave it empty to add them by hand.",
+          "setup_imap": "Gives the IMAP integration the template that lets long mails through. An existing template is not overwritten.",
+          "show_codes": "The booking code is shown on the card and in the calendar. Only turn it on if strangers cannot see the screen."
+        }
+      }
+    },
+    "abort": {
+      "single_instance_allowed": "Already configured."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Settings",
+        "data": {
+          "imap_entries": "Watched mailboxes",
+          "setup_imap": "Set up IMAP for me",
+          "show_codes": "Show booking codes"
+        },
+        "data_description": {
+          "imap_entries": "The accounts added with the IMAP integration that receive your tickets and bookings. Leave it empty to add them by hand.",
+          "setup_imap": "Gives the IMAP integration the template that lets long mails through. An existing template is not overwritten.",
+          "show_codes": "The booking code is shown on the card and in the calendar. Only turn it on if strangers cannot see the screen."
+        }
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "bookings": {
+        "name": "Bookings"
+      },
+      "next": {
+        "name": "Next booking"
+      }
+    },
+    "calendar": {
+      "calendar": {
+        "name": "Calendar"
+      }
+    }
+  },
+  "selector": {
+    "tipus": {
+      "options": {
+        "repulo": "Flight",
+        "vonat": "Train",
+        "busz": "Bus",
+        "hajo": "Boat",
+        "szallas": "Accommodation",
+        "esemeny": "Event",
+        "etterem": "Restaurant",
+        "idopont": "Appointment",
+        "auto": "Car",
+        "egyeb": "Other"
+      }
+    }
+  },
+  "services": {
+    "hozzaadas": {
+      "name": "Add booking",
+      "description": "Adds a ticket or booking by hand.",
+      "fields": {
+        "cim": {
+          "name": "Title",
+          "description": "What it is, for example the name of a concert or a hotel."
+        },
+        "kezd": {
+          "name": "Start",
+          "description": "Date and time."
+        },
+        "vege": {
+          "name": "End",
+          "description": "Optional."
+        },
+        "tipus": {
+          "name": "Type",
+          "description": "Sets the icon and the colour."
+        },
+        "hely": {
+          "name": "Place",
+          "description": "Name or address."
+        },
+        "ulohely": {
+          "name": "Seat",
+          "description": "Row, seat, coach."
+        },
+        "kod": {
+          "name": "Booking code",
+          "description": "Only shown if enabled in the settings."
+        },
+        "szolgaltato": {
+          "name": "Provider",
+          "description": "Where the ticket is from."
+        },
+        "megjegyzes": {
+          "name": "Note",
+          "description": "Anything worth knowing."
+        },
+        "egesz_nap": {
+          "name": "All day",
+          "description": "Only the days count, not the time."
+        }
+      }
+    },
+    "torles": {
+      "name": "Remove booking",
+      "description": "Takes the booking off the list.",
+      "fields": {
+        "id": {
+          "name": "ID",
+          "description": "ID of the booking from the \"foglalasok\" attribute."
+        }
+      }
+    },
+    "teszt": {
+      "name": "Test booking",
+      "description": "Adds a made-up show in 12 days, to try the card."
+    }
+  }
+}
