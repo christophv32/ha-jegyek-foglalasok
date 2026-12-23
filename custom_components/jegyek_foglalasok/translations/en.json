@@ -6,11 +6,13 @@
         "description": "Flights, trains, theatre, accommodation and appointments in one place, from your mails. Your mails do not leave Home Assistant.",
         "data": {
           "imap_entries": "Watched mailboxes",
+          "own_addresses": "My forwarding address",
           "setup_imap": "Set up IMAP for me",
           "show_codes": "Show booking codes"
         },
         "data_description": {
           "imap_entries": "The accounts added with the IMAP integration that receive your tickets and bookings. Leave it empty to add them by hand.",
+          "own_addresses": "Forwarded (FW:, Fwd:) mails are only accepted from these addresses, so a stranger cannot put a fake booking on the card. The watched mailboxes are included without adding them.",
           "setup_imap": "Gives the IMAP integration the template that lets long mails through. An existing template is not overwritten.",
           "show_codes": "The booking code is shown on the card and in the calendar. Only turn it on if strangers cannot see the screen."
         }
@@ -26,11 +28,13 @@
         "title": "Settings",
         "data": {
           "imap_entries": "Watched mailboxes",
+          "own_addresses": "My forwarding address",
           "setup_imap": "Set up IMAP for me",
           "show_codes": "Show booking codes"
         },
         "data_description": {
           "imap_entries": "The accounts added with the IMAP integration that receive your tickets and bookings. Leave it empty to add them by hand.",
+          "own_addresses": "Forwarded (FW:, Fwd:) mails are only accepted from these addresses, so a stranger cannot put a fake booking on the card. The watched mailboxes are included without adding them.",
           "setup_imap": "Gives the IMAP integration the template that lets long mails through. An existing template is not overwritten.",
           "show_codes": "The booking code is shown on the card and in the calendar. Only turn it on if strangers cannot see the screen."
         }

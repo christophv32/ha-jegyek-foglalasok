@@ -6,11 +6,13 @@
         "description": "Repülő, vonat, színház, szállás és időpontok egy helyen, a leveleidből. A leveleid nem hagyják el a Home Assistantet.",
         "data": {
           "imap_entries": "Figyelt postafiókok",
+          "own_addresses": "Saját továbbító cím",
           "setup_imap": "Az IMAP beállítása helyettem",
           "show_codes": "Foglalási kódok megjelenítése"
         },
         "data_description": {
           "imap_entries": "Azok az IMAP integrációval hozzáadott fiókok, amelyekre a jegyeid és foglalásaid jönnek. Üresen is hagyhatod, akkor kézzel veheted fel őket.",
+          "own_addresses": "Továbbított (FW:, Fwd:) levelet csak ezekről a címekről fogad el, így idegen nem tehet kamu foglalást a kártyára. A figyelt postafiókok címét nem kell megadnod.",
           "setup_imap": "Megadja az IMAP integrációnak azt a sablont, amellyel a hosszú levelek is teljesen átjönnek. Ha már van sablonod, azt nem írja felül.",
           "show_codes": "A foglalási kód is látszik a kártyán és a naptárban. Csak akkor kapcsold be, ha a kijelzőt nem látja idegen."
         }
@@ -26,11 +28,13 @@
         "title": "Beállítások",
         "data": {
           "imap_entries": "Figyelt postafiókok",
+          "own_addresses": "Saját továbbító cím",
           "setup_imap": "Az IMAP beállítása helyettem",
           "show_codes": "Foglalási kódok megjelenítése"
         },
         "data_description": {
           "imap_entries": "Azok az IMAP integrációval hozzáadott fiókok, amelyekre a jegyeid és foglalásaid jönnek. Üresen is hagyhatod, akkor kézzel veheted fel őket.",
+          "own_addresses": "Továbbított (FW:, Fwd:) levelet csak ezekről a címekről fogad el, így idegen nem tehet kamu foglalást a kártyára. A figyelt postafiókok címét nem kell megadnod.",
           "setup_imap": "Megadja az IMAP integrációnak azt a sablont, amellyel a hosszú levelek is teljesen átjönnek. Ha már van sablonod, azt nem írja felül.",
           "show_codes": "A foglalási kód is látszik a kártyán és a naptárban. Csak akkor kapcsold be, ha a kijelzőt nem látja idegen."
         }
