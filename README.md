@@ -26,10 +26,12 @@ Repülő, vonat, színház, koncert, szállás és időpontok **egy kártyán, v
 | **Levélbe rejtett foglalási adat** (schema.org, amelyből a Gmail is a kis kártyáit készíti) | repülő, vonat, busz, szállás, étterem, esemény, autóbérlés |
 | **Jegy.hu** (InterTicket) | előadás, helyszín, időpont, ülőhelyek |
 | **Lufthansa, SWISS, Austrian** | check-in, beszállókártya, kapu |
+| **Wizz Air** | oda- és visszaút, terminál, ülőhely, check-in, **késés** |
+| **Ryanair** | oda- és visszaút |
 | **Trenitalia** | vonat, indulás, érkezés |
 | **Visszaigazoló levelek** magyarul és angolul | ha „foglalás”, „időpont”, „booking” vagy hasonló a tárgya, és dátum **időponttal** szerepel benne |
 
-A naptárfájlos, a Jegy.hu-s, a Lufthansa-csoportos, a Trenitaliás és több időpontfoglaló levelet valódi leveleken próbáltam ki. A többi (például Booking.com, Airbnb, Wizz Air, Ryanair) akkor működik, ha a cég küld naptárfájlt vagy foglalási adatot a levélben. ⚠️ Ezeket valódi levélen még nem ellenőriztem.
+A naptárfájlos, a Jegy.hu-s, a Lufthansa-csoportos, a Wizz Air-es, a Ryanaires, a Trenitaliás és több időpontfoglaló levelet valódi leveleken próbáltam ki. A többi (például Booking.com, Airbnb) akkor működik, ha a cég küld naptárfájlt vagy foglalási adatot a levélben. ⚠️ Ezeket valódi levélen még nem ellenőriztem. A Wizz Air és a Ryanair mintalevelei 2022-esek: ha a cég azóta átalakította őket, írj egy hibajegyet.
 
 A **bérleteket**, a **MÁV** és a **BKK** leveleit szándékosan kihagyja.
 
@@ -62,7 +64,7 @@ Ha csak kézzel vinnéd fel a programjaidat, az 1. lépést kihagyhatod.
 | Mappa | `Jegyek` (címke nélkül: `INBOX`) |
 | IMAP keresés | `UNDELETED` (`INBOX` esetén maradjon `UnSeen UnDeleted`) |
 
-**Outlook, Hotmail, Live:** a Microsoft megszüntette a jelszavas belépést, ezért ezeket az IMAP integráció nem éri el. Állíts be az Outlookban szabályt, amely a leveleket egy figyelt (például Gmail) fiókba **átirányítja** vagy **továbbítja**. A továbbított (`FW:`, `Fwd:`, `Továbbítva:`) levelet is felismeri.
+**Outlook, Hotmail, Live:** a Microsoft megszüntette a jelszavas belépést, ezért ezeket az IMAP integráció nem éri el. Állíts be az Outlookban szabályt, amely a leveleket egy figyelt (például Gmail) fiókba **átirányítja** vagy **továbbítja**. A továbbított (`FW:`, `Fwd:`, `Továbbítva:`) levelet is felismeri, ha a **saját címedről** jön: az Outlookos címedet add meg a 2. lépésben a **Saját továbbító cím** mezőben.
 
 **Több postafiók:** add hozzá mindegyiket külön, és a 2. lépésben jelöld be mindet.
 
@@ -75,6 +77,7 @@ Ha csak kézzel vinnéd fel a programjaidat, az 1. lépést kihagyhatod.
 <img src="images/beallitas.png" alt="Az integráció beállításai" width="420">
 
 - **Figyelt postafiókok**: amelyekre a jegyeid jönnek. Üresen is hagyhatod.
+- **Saját továbbító cím**: továbbított levelet csak ezekről és a figyelt postafiókok címéről fogad el, így idegen nem tehet továbbítottnak álcázott kamu foglalást a kártyára. Ha a párod is továbbít neked jegyet, az ő címét is vedd fel.
 - **Az IMAP beállítása helyettem**: hagyd bekapcsolva, ettől jönnek át a hosszú levelek teljesen.
 - **Foglalási kódok megjelenítése**: alapból ki van kapcsolva. Falra szerelt tabletnél gondold meg, ki látja.
 
