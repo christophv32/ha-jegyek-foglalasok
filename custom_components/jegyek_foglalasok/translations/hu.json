@@ -1,0 +1,133 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Jegyek és foglalások",
+        "description": "Repülő, vonat, színház, szállás és időpontok egy helyen, a leveleidből. A leveleid nem hagyják el a Home Assistantet.",
+        "data": {
+          "imap_entries": "Figyelt postafiókok",
+          "setup_imap": "Az IMAP beállítása helyettem",
+          "show_codes": "Foglalási kódok megjelenítése"
+        },
+        "data_description": {
+          "imap_entries": "Azok az IMAP integrációval hozzáadott fiókok, amelyekre a jegyeid és foglalásaid jönnek. Üresen is hagyhatod, akkor kézzel veheted fel őket.",
+          "setup_imap": "Megadja az IMAP integrációnak azt a sablont, amellyel a hosszú levelek is teljesen átjönnek. Ha már van sablonod, azt nem írja felül.",
+          "show_codes": "A foglalási kód is látszik a kártyán és a naptárban. Csak akkor kapcsold be, ha a kijelzőt nem látja idegen."
+        }
+      }
+    },
+    "abort": {
+      "single_instance_allowed": "Már be van állítva."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Beállítások",
+        "data": {
+          "imap_entries": "Figyelt postafiókok",
+          "setup_imap": "Az IMAP beállítása helyettem",
+          "show_codes": "Foglalási kódok megjelenítése"
+        },
+        "data_description": {
+          "imap_entries": "Azok az IMAP integrációval hozzáadott fiókok, amelyekre a jegyeid és foglalásaid jönnek. Üresen is hagyhatod, akkor kézzel veheted fel őket.",
+          "setup_imap": "Megadja az IMAP integrációnak azt a sablont, amellyel a hosszú levelek is teljesen átjönnek. Ha már van sablonod, azt nem írja felül.",
+          "show_codes": "A foglalási kód is látszik a kártyán és a naptárban. Csak akkor kapcsold be, ha a kijelzőt nem látja idegen."
+        }
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "bookings": {
+        "name": "Foglalások"
+      },
+      "next": {
+        "name": "Következő foglalás"
+      }
+    },
+    "calendar": {
+      "calendar": {
+        "name": "Naptár"
+      }
+    }
+  },
+  "selector": {
+    "tipus": {
+      "options": {
+        "repulo": "Repülő",
+        "vonat": "Vonat",
+        "busz": "Busz",
+        "hajo": "Hajó",
+        "szallas": "Szállás",
+        "esemeny": "Esemény",
+        "etterem": "Étterem",
+        "idopont": "Időpont",
+        "auto": "Autó",
+        "egyeb": "Egyéb"
+      }
+    }
+  },
+  "services": {
+    "hozzaadas": {
+      "name": "Foglalás hozzáadása",
+      "description": "Kézzel vesz fel egy jegyet vagy foglalást.",
+      "fields": {
+        "cim": {
+          "name": "Cím",
+          "description": "Mi ez? Például egy koncert vagy egy szállás neve."
+        },
+        "kezd": {
+          "name": "Kezdete",
+          "description": "Dátum és időpont."
+        },
+        "vege": {
+          "name": "Vége",
+          "description": "Elhagyható."
+        },
+        "tipus": {
+          "name": "Típus",
+          "description": "Ettől függ az ikon és a szín."
+        },
+        "hely": {
+          "name": "Helyszín",
+          "description": "Név vagy cím."
+        },
+        "ulohely": {
+          "name": "Ülőhely",
+          "description": "Sor, szék, kocsi."
+        },
+        "kod": {
+          "name": "Foglalási kód",
+          "description": "Csak akkor látszik, ha a beállításokban engedélyezted."
+        },
+        "szolgaltato": {
+          "name": "Szolgáltató",
+          "description": "Akitől a jegyet vetted."
+        },
+        "megjegyzes": {
+          "name": "Megjegyzés",
+          "description": "Bármi, amit tudni kell róla."
+        },
+        "egesz_nap": {
+          "name": "Egész napos",
+          "description": "Csak a nap számít, az időpont nem."
+        }
+      }
+    },
+    "torles": {
+      "name": "Foglalás törlése",
+      "description": "Leveszi a foglalást a listáról.",
+      "fields": {
+        "id": {
+          "name": "Azonosító",
+          "description": "A foglalás azonosítója a „foglalasok” attribútumból."
+        }
+      }
+    },
+    "teszt": {
+      "name": "Teszt foglalás",
+      "description": "Felvesz egy kitalált előadást 12 nap múlvára, hogy kipróbáld a kártyát."
+    }
+  }
+}
