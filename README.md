@@ -28,10 +28,12 @@ Repülő, vonat, színház, koncert, szállás és időpontok **egy kártyán, v
 | **Lufthansa, SWISS, Austrian** | check-in, beszállókártya, kapu |
 | **Wizz Air** | oda- és visszaút, terminál, ülőhely, check-in, **késés** |
 | **Ryanair** | oda- és visszaút |
+| **Booking.com** | szállás, cím, érkezés, távozás, módosítás, lemondás |
+| **Airbnb** (angol levelek) | szállás, cím, érkezés, távozás, lemondás |
 | **Trenitalia** | vonat, indulás, érkezés |
 | **Visszaigazoló levelek** magyarul és angolul | ha „foglalás”, „időpont”, „booking” vagy hasonló a tárgya, és dátum **időponttal** szerepel benne |
 
-A naptárfájlos, a Jegy.hu-s, a Lufthansa-csoportos, a Wizz Air-es, a Ryanaires, a Trenitaliás és több időpontfoglaló levelet valódi leveleken próbáltam ki. A többi (például Booking.com, Airbnb) akkor működik, ha a cég küld naptárfájlt vagy foglalási adatot a levélben. ⚠️ Ezeket valódi levélen még nem ellenőriztem. A Wizz Air és a Ryanair mintalevelei 2022-esek: ha a cég azóta átalakította őket, írj egy hibajegyet.
+Mindegyiket valódi levelek alapján készítettem és próbáltam ki. A Wizz Air, a Ryanair és a Booking.com mintái 2021 és 2023 közöttiek: ha a cég azóta átalakította a leveleit, írj egy hibajegyet. Más cégek (például Expedia, easyJet) akkor működnek, ha naptárfájlt vagy foglalási adatot küldenek a levélben. ⚠️ Ezeket valódi levélen még nem ellenőriztem.
 
 A **bérleteket**, a **MÁV** és a **BKK** leveleit szándékosan kihagyja.
 
