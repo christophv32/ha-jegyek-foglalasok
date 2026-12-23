@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 DOMAIN = "jegyek_foglalasok"
-VERSION = "0.2.0"
+VERSION = "0.2.1"
 
 CONF_IMAP_ENTRIES = "imap_entries"
 CONF_OWN_ADDRESSES = "own_addresses"
