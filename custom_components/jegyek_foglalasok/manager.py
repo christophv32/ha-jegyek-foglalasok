@@ -15,7 +15,7 @@ from homeassistant.helpers.storage import Store
 from homeassistant.util import dt as dt_util
 
 from .book import CANCELLED, BookingBook
-from .const import CONF_IMAP_ENTRIES, CONF_SHOW_CODES, DOMAIN, EVENT_BOOKING, EVENT_IMAP
+from .const import CONF_IMAP_ENTRIES, CONF_OWN_ADDRESSES, CONF_SHOW_CODES, DOMAIN, EVENT_BOOKING, EVENT_IMAP
 from .parser import calendar_parts, html_parts, is_interesting, parse_mail
 from .structured import decode_part
 
@@ -31,6 +31,9 @@ class BookingManager:
         self.entry = entry
         self.show_codes: bool = entry.options.get(CONF_SHOW_CODES, False)
         self._accounts: list[str] = entry.options.get(CONF_IMAP_ENTRIES) or []
+        # forwarded mails are only accepted from these: anybody could write "From: airline" into one
+        accounts = [hass.config_entries.async_get_entry(a) for a in self._accounts]
+        self._own: list[str] = [*(entry.options.get(CONF_OWN_ADDRESSES) or []), *(a.data.get("username") or "" for a in accounts if a)]
         self._store: Store[dict[str, Any]] = Store(hass, 1, DOMAIN)
         self._listeners: list = []
         self.book = BookingBook()
@@ -106,7 +109,7 @@ class BookingManager:
     @callback
     def async_process(self, sender: str, subject: str, text: str, when: datetime, calendars: list[str], page: str = "") -> None:
         news = []
-        for update in parse_mail(sender, subject, text, when, calendars, page):
+        for update in parse_mail(sender, subject, text, when, calendars, page, self._own):
             _LOGGER.debug("Booking in a mail: %s", update["tipus"])
             if result := self.book.apply(update, when):
                 news.append(result)

@@ -9,7 +9,7 @@ from homeassistant.config_entries import ConfigEntry, ConfigFlow, ConfigFlowResu
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers import selector
 
-from .const import CONF_IMAP_ENTRIES, CONF_SETUP_IMAP, CONF_SHOW_CODES, DOMAIN, IMAP_TEMPLATE
+from .const import CONF_IMAP_ENTRIES, CONF_OWN_ADDRESSES, CONF_SETUP_IMAP, CONF_SHOW_CODES, DOMAIN, IMAP_TEMPLATE
 
 IMAP_TEMPLATE_KEY = "custom_event_data_template"
 
@@ -26,6 +26,9 @@ def _schema(hass: HomeAssistant, d: dict[str, Any]) -> vol.Schema:
                     multiple=True,
                     mode=selector.SelectSelectorMode.LIST,
                 )
+            ),
+            vol.Optional(CONF_OWN_ADDRESSES, default=d.get(CONF_OWN_ADDRESSES, [])): selector.TextSelector(
+                selector.TextSelectorConfig(multiple=True, type=selector.TextSelectorType.EMAIL)
             ),
             vol.Required(CONF_SETUP_IMAP, default=d.get(CONF_SETUP_IMAP, True)): selector.BooleanSelector(),
             vol.Required(CONF_SHOW_CODES, default=d.get(CONF_SHOW_CODES, False)): selector.BooleanSelector(),

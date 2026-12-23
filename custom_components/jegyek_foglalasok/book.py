@@ -27,6 +27,10 @@ class BookingBook:
             # the reminder can come without the id that the first mail had
             key = next((k for k, i in self.items.items() if i.get("cim") == update["cim"] and i["kezd"] == update["kezd"]), key)
             update["id"] = key
+        if key not in self.items and update.get("jarat") and update.get("kod"):
+            # delayed past midnight: the same flight, but on another day
+            key = next((k for k, i in self.items.items() if i.get("jarat") == update["jarat"] and i.get("kod") == update["kod"] and _near(i, update)), key)
+            update["id"] = key
         old = self.items.get(key)
         if old and stamp < old["frissitve"]:
             for name, value in update.items():
@@ -62,7 +66,12 @@ class BookingBook:
         if not update.get("utvonal"):
             return False
         legs = [i for i in self.items.values() if i.get("kod") == update.get("kod") and i.get("jarat")]
-        return any(_time(i["kezd"]) == _time(update["kezd"]) for i in legs)
+        for leg in legs:
+            if _time(leg["kezd"]) == _time(update["kezd"]) or (leg.get("honnan") == update.get("honnan") and _near(leg, update)):
+                if update.get("checkin_nyitva") and not leg.get("checkin"):
+                    leg["checkin_nyitva"] = True
+                return True
+        return False
 
     def _drop_itinerary(self, update: dict[str, Any]) -> None:
         if not update.get("jarat") or not update.get("kod"):
@@ -101,6 +110,10 @@ class BookingBook:
 
 def _time(value: str) -> datetime:
     return datetime.fromisoformat(value)
+
+
+def _near(one: dict[str, Any], other: dict[str, Any]) -> bool:
+    return abs(_time(one["kezd"]) - _time(other["kezd"])) < timedelta(hours=18)
 
 
 def _end(item: dict[str, Any]) -> datetime:

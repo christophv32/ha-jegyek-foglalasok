@@ -6,6 +6,7 @@ in the next mail about it.
 """
 from __future__ import annotations
 
+from collections.abc import Iterable
 from datetime import datetime, timedelta, tzinfo
 import html
 import re
@@ -60,6 +61,15 @@ _NOT_A_BOOKING = re.compile(r"hírlevél|newsletter|incorrect|^re:|kérdőív|su
 _CANCELLED = re.compile(r"törl|lemond|cancel", re.I)
 _LABEL = (r"(?:időpont|helyszín|telephely|cím|orvos|szolgáltatás|program|vizsgálattípus|esemény|előadóhely|előadás dátuma|id[őõ]|dátum|date|time"
           r"|location|address|venue|where|when|jegyek|mobiljegyek|köszönjük|szeretettel|ügyszám|foglalás)")
+
+
+def is_forwarded(subject: str) -> bool:
+    return bool(_FORWARDED.match(subject or ""))
+
+
+def is_own(sender: str, own: Iterable[str]) -> bool:
+    address = re.search(rf"<({_ADDRESS})>\s*$", sender or "") or re.fullmatch(rf"\s*({_ADDRESS})\s*", sender or "")
+    return bool(address) and address[1].lower() in {o.strip().lower() for o in own}
 
 
 def unwrap(sender: str, subject: str, text: str) -> tuple[str, str, str]:
@@ -233,10 +243,89 @@ def _trenitalia(subject: str, text: str, when: datetime) -> list[dict[str, Any]]
     }]
 
 
+_DAY = r"(20\d\d\. ?\d\d?\. ?\d\d?\.|20\d\d-\d\d-\d\d|\d\d/\d\d/20\d\d)"
+_WIZZ_LEG = re.compile(
+    r"(?:(?:Járat száma|Flight Number)\s*:\s*([A-Z0-9]{2}) ?(\d{1,4})\s+)?"
+    r"(?:Indulási hely|Departs from)\s*:\s*(?:Érkezési hely|Arrives to)\s*:\s*"
+    r"(.{2,70}?) \(([A-Z]{3})\) (.{2,70}?) \(([A-Z]{3})\) "
+    + _DAY + r"[ T](\d{1,2}:\d\d)(?::\d\d)? " + _DAY + r"[ T](\d{1,2}:\d\d)"
+)
+_WIZZ_DELAY = re.compile(
+    r"\b([A-Z]{3}) ([A-Z]{3}) .{4,120}?(\d{1,2}:\d\d) ([A-Z0-9]{2}) ?(\d{1,4}) (\d{1,2}:\d\d) (\d\d)/(\d\d)/(20\d\d) \d\d/\d\d/20\d\d"
+)
+
+
+def _wizzair(subject: str, text: str, when: datetime) -> list[dict[str, Any]]:
+    zone = when.tzinfo
+    code = _first(r"(?:visszaigazoló kódja|Visszaigazoló kód|onfirmation code|Reservation code)\s*:\s*([A-Z0-9]{6})\b", text, 0) or _first(
+        r"\b([A-Z0-9]{6})$", subject, 0
+    )
+    if delay := _WIZZ_DELAY.search(text) if re.search(r"\b(?:delayed|késik|Updated travel information)\b", text) else None:
+        origin, target = delay[1], delay[2]
+        # 12/01/2027 can be read in two ways, but this mail comes right before the flight
+        days = []
+        for month, day in ((7, 8), (8, 7)):
+            try:
+                days.append(_clock(datetime(int(delay[9]), int(delay[month]), int(delay[day])), delay[3], _airport_zone(origin, zone)))
+            except ValueError:
+                continue
+        if not days:
+            return []
+        start = min(days, key=lambda d: abs(d - when))
+        return [{
+            "tipus": "repulo", "jarat": f"{delay[4]}{int(delay[5])}", "honnan": origin, "hova": target, "kezd": start,
+            "vege": _arrival(start, delay[6], _airport_zone(target, zone)), "kod": code,
+        }]
+    out = []
+    for leg in _WIZZ_LEG.finditer(text):
+        origin, target = leg[4], leg[6]
+        numbers = [int(n) for n in re.findall(r"\d+", leg[7])]
+        year, month, day = numbers if numbers[0] > 31 else reversed(numbers)
+        try:
+            start = _clock(datetime(year, month, day), leg[8], _airport_zone(origin, zone))
+        except ValueError:
+            continue
+        item = {
+            "tipus": "repulo", "honnan": origin, "hova": target, "kezd": start,
+            "vege": _arrival(start, leg[10], _airport_zone(target, zone)), "kod": code,
+            "terminal": _first(r"\b(?:Terminal )?(\d[A-Z]?)(?:-[a-z]+)?(?: terminál)?$", leg[3], 0) if "ermin" in leg[3] else "",
+        }
+        if leg[1]:
+            seats = re.findall(rf"\b{origin}-{target} (?:(?![A-Z]{{3}}-[A-Z]{{3}}).){{0,60}}?\b(\d{{1,2}}[A-F])\b", text[:leg.start()])
+            out.append(item | {"jarat": f"{leg[1]}{int(leg[2])}", "ulohely": "; ".join(dict.fromkeys(seats))})
+        elif code:  # the check-in mail has no flight number
+            out.append(item | {"id": f"ut-{code}-{origin}-{start:%Y%m%d}", "utvonal": True, "kozvetlen": True, "checkin_nyitva": True})
+    return out
+
+
+_RYANAIR_LEG = re.compile(
+    r"\b([A-Z0-9]{2}) ?(\d{1,4}) [^\d]{2,50}? - [^\d]{2,50}? (\d\d)/(\d\d)/(20\d\d) "
+    r"[^\d]{3,30}?(\d{1,2}:\d\d) [^\d]{3,30}?(\d{1,2}:\d\d) \(([A-Z]{3})\) ?- ?\(([A-Z]{3})\)"
+)
+
+
+def _ryanair(subject: str, text: str, when: datetime) -> list[dict[str, Any]]:
+    code = _first(r"(?:Foglalási szám|Reservation(?: number)?|Booking (?:reference|number))\s*:?\s*([A-Z0-9]{6})\b", text, 0)
+    out = []
+    for leg in _RYANAIR_LEG.finditer(text):
+        origin, target = leg[8], leg[9]
+        try:
+            start = _clock(datetime(int(leg[5]), int(leg[4]), int(leg[3])), leg[6], _airport_zone(origin, when.tzinfo))
+        except ValueError:
+            continue
+        out.append({
+            "tipus": "repulo", "jarat": f"{leg[1]}{int(leg[2])}", "honnan": origin, "hova": target, "kezd": start,
+            "vege": _arrival(start, leg[7], _airport_zone(target, when.tzinfo)), "kod": code,
+        })
+    return out
+
+
 _RULES = (
     (("swiss.com", "lufthansa.com", "austrian.com", "brusselsairlines.com"), _lufthansa_group),
     (("interticket.com", "interticket.hu", "jegy.hu"), _jegyhu),
     (("trenitalia.it", "trenitalia.com"), _trenitalia),
+    (("wizzair.com",), _wizzair),
+    (("ryanair.com",), _ryanair),
 )
 
 
@@ -326,10 +415,12 @@ def html_parts(parts: dict[str, dict[str, Any]]) -> list[str]:
 
 
 def parse_mail(
-    sender: str, subject: str, text: str, when: datetime, calendars: list[str] | None = None, page: str = ""
+    sender: str, subject: str, text: str, when: datetime, calendars: list[str] | None = None, page: str = "", own: Iterable[str] = ()
 ) -> list[dict[str, Any]]:
-    """Bookings in one mail. ``when`` is the local time of the mail."""
+    """Bookings in one mail. ``when`` is the local time of the mail, ``own`` the addresses that may forward."""
     zone = when.tzinfo
+    if is_forwarded(subject) and not is_own(sender, own):
+        return []
     sender, subject, text = unwrap(sender, subject, text)
     if _is_from(_domain(sender), _SKIP):
         return []
