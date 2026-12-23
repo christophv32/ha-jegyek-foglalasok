@@ -90,7 +90,12 @@ def test_parts():
 def test_forwarded():
     sender, subject, text, _, _ = MAILS["concert_old"]
     body = f"---------- Forwarded message --------- Feladó: Jegy.hu <{sender}> Date: 2027. jan. 5., K, 7:00 Subject: {subject} To: <en@example.com> {text}"
-    assert parse_mail("en@example.com", f"Fwd: {subject}", body, NOW) == parse("concert_old")
+    own = ["En@example.com"]
+    assert parse_mail("en@example.com", f"Fwd: {subject}", body, NOW, own=own) == parse("concert_old")
+    assert parse_mail("Minta <en@example.com>", f"Fwd: {subject}", body, NOW, own=own) == parse("concert_old")
+    for stranger in ("idegen@example.com", "en@example.com <idegen@example.com>", '"<en@example.com>" <idegen@example.com>', ""):
+        assert parse_mail(stranger, f"Fwd: {subject}", body, NOW, own=own) == []
+    assert parse_mail("en@example.com", f"Fwd: {subject}", body, NOW) == []
 
 
 def run(*names):
@@ -144,3 +149,38 @@ def test_removed_stays_away():
     (key,) = book.items
     assert book.remove(key) and not book.remove(key)
     assert book.apply(parse("theatre")[0], NOW + timedelta(hours=1)) is None and book.items == {}
+
+
+def flights(name):
+    return [(i["jarat"], i["honnan"], i["hova"], f"{i['kezd']:%m%d %H:%M}", f"{i['vege']:%m%d %H:%M}", i.get("terminal"), i.get("ulohely")) for i in parse(name)]
+
+
+def test_wizzair():
+    assert flights("wizz") == [
+        ("W61234", "BUD", "MXP", "0119 06:00", "0119 07:45", "2B", None), ("W61235", "MXP", "BUD", "0122 22:50", "0123 00:35", "1", None),
+    ]
+    assert flights("wizz_seats")[0][-1] == "12A; 12B" and flights("wizz_seats")[1][-1] is None
+    assert flights("wizz_en") == [("W64321", "BUD", "TGM", "0204 08:30", "0204 10:30", "2B", None)]
+    assert all(i["kod"] == "QWE12X" for n in ("wizz", "wizz_en", "wizz_checkin", "wizz_delay") for i in parse(n))
+    assert not any("Minta" in str(i) for i in parse("wizz"))
+    assert parse("wizz_ad") == []
+
+
+def test_ryanair():
+    assert flights("ryanair") == [
+        ("FR1234", "BUD", "NUE", "0208 06:50", "0208 08:15", None, None), ("FR1235", "NUE", "BUD", "0211 16:45", "0211 18:05", None, None),
+    ]
+
+
+def test_wizzair_checkin():
+    book, news = run("wizz", "wizz_checkin")
+    assert news == [NEW, NEW] and [i.get("checkin_nyitva") for i in book.listing(NOW)] == [True, None]
+    book, news = run("wizz_checkin", "wizz")  # the booking came later
+    assert [i.get("jarat") for i in book.listing(NOW)] == ["W61234", "W61235"]
+
+
+@pytest.mark.parametrize(("name", "start"), [("wizz_delay", "2027-01-22T23:40"), ("wizz_delay_midnight", "2027-01-23T00:20")])
+def test_wizzair_delay(name, start):
+    book, news = run("wizz", name)
+    assert news == [NEW, NEW, CHANGED]
+    assert [i["kezd"][:16] for i in book.listing(NOW)] == ["2027-01-19T06:00", start]

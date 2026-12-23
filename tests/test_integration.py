@@ -22,7 +22,7 @@ TZ = ZoneInfo("Europe/Budapest")
 async def imap(hass: HomeAssistant, freezer):
     await hass.config.async_set_time_zone("Europe/Budapest")
     freezer.move_to(datetime(2027, 1, 15, 8, 0, tzinfo=TZ))
-    entry = MockConfigEntry(domain="imap", title="minta@example.com", data={"server": "imap.example.com"})
+    entry = MockConfigEntry(domain="imap", title="minta@example.com", data={"server": "imap.example.com", "username": "minta@example.com"})
     entry.add_to_hass(hass)
 
     async def fetch_part(call):
@@ -171,3 +171,16 @@ async def test_attachment_is_asked_again(hass: HomeAssistant, imap, monkeypatch)
     await setup(hass, imap)
     await mail(hass, imap, "vet_new")
     assert len(calls) == 2 and hass.states.get(entity(hass, "bookings")).state == "1"
+
+
+async def test_forwarded_mail(hass: HomeAssistant, imap):
+    """Only from the watched mailbox itself and from the addresses in the settings."""
+    await setup(hass, imap, own_addresses=["masik@example.com"])
+    sender, subject, text, *_ = MAILS["concert_old"]
+    count = entity(hass, "bookings")
+    for who, expected in (("idegen@example.com", "0"), ("masik@example.com", "1"), ("minta@example.com", "1")):
+        await mail(hass, imap, "concert_old", sender=who, subject=f"Fwd: {subject}", text=f"From: <{sender}> Subject: {subject} {text}")
+        assert hass.states.get(count).state == expected
+        for item in hass.states.get(count).attributes["foglalasok"]:
+            await hass.services.async_call(DOMAIN, "torles", {"id": item["id"]}, blocking=True)
+            hass.config_entries.async_entries(DOMAIN)[0].runtime_data.book.removed.clear()

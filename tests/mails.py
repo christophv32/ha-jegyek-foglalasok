@@ -34,6 +34,19 @@ def checkin(route, times, code="ABC123", day="20.01.2027"):
             f"Booking code: {code} Check in for your flight Travel details {day} 1 stop(s) {route} Budapest New York {times} Baggage", [], "")
 
 
+def wizz_table(first="-", second="-"):
+    return (f"Járat visszaigazoló kódja: QWE12X Utas adatai Megszólítás Utónév Vezetéknév Útvonal Kézipoggyász Feladott poggyász Ülőhely MR Minta Janos BUD-MXP 1/40x30x20 0 {first} "
+            f"MXP-BUD 1/40x30x20 0 - MS Minta Maria BUD-MXP 1/40x30x20 0 {second} MXP-BUD 1/40x30x20 0 - Járat adatai ODAÚT Járat száma: W6 1234 Indulási hely: Érkezési hely: "
+            "Budapest – 2B terminál (BUD) Milánó Malpensa – 1-es terminál (MXP) 2027. 01. 19. 6:00 2027. 01. 19. 7:45 VISSZAÚT Járat száma: W6 1235 Indulási hely: Érkezési hely: "
+            "Milánó Malpensa – 1-es terminál (MXP) Budapest – 2B terminál (BUD) 2027. 01. 22. 22:50 2027. 01. 23. 0:35 GONDOSKODUNK Fizetés dátuma 2027. 01. 10. M2 123 megerősítve 25560 HUF")
+
+
+def wizz_delay(start, end, days):
+    return ("noreply@notifications.wizzair.com", "Wizz Air Important Message",
+            "We're sorry, your flight has been delayed. Minta Janos Reservation code: QWE12X Updated travel information: MXP BUD Milan Malpensa Airport Budapest Airport "
+            f"{start} W6 1235 {end} {days} All times are displayed in local time zones.", [], "")
+
+
 MAILS = {
     "vet_new": ("minta@mail.booked4.us", "Új foglalás", NAME, [ics("Oltás 2027. 01. 18. 18:00", ":20270118T170000Z", ":20270118T172000Z", "aaaa-1", extra=VET)], ""),
     "vet_moved": ("minta@mail.booked4.us", "Foglalás módosítása", NAME, [ics("Oltás 2027. 01. 18. 17:50", ":20270118T165000Z", ":20270118T171000Z", "aaaa-1", extra=VET)], ""),
@@ -67,4 +80,18 @@ MAILS = {
     "past": ("info@suli.example", "Sikeres foglalás", "Foglalásod rögzítettük: 2027.01.10. 18:00", [], ""),
     "newsletter": ("hirlevel@example.com", "Koncertjegyek: foglalj most!", "A koncert időpontja 2027.03.01. 19:00", [], ""),
     "shop": ("info@bolt.example", "Rendelés visszaigazolása", "Köszönjük, hogy nálunk vásároltál! Várható kiszállítás: 2027.01.20.", [], ""),
+    "wizz": ("noreply@wizzair.com", "Foglalás visszaigazolása: QWE12X", wizz_table(), [], ""),
+    "wizz_seats": ("noreply@wizzair.com", "Foglalás visszaigazolása: QWE12X", wizz_table("12A", "12B"), [], ""),
+    "wizz_en": ("noreply@wizzair.com", "Your travel itinerary: QWE12X",
+        "Flight confirmation code: QWE12X Passenger info MR Minta Janos BUD-TGM 1/40x30x20 1/55x40x23 0 - Flight details GOING OUT Flight Number: W6 4321 "
+        "Departs from: Arrives to: Budapest - Terminal 2B (BUD) Tirgu Mures (TGM) 04/02/2027 08:30 04/02/2027 10:30 YOU ARE PROTECTED Payment date 18/01/2027", [], ""),
+    "wizz_checkin": ("noreply@wizzair.com", "Az utasfelvétel elkezdődött! QWE12X",
+        "Közeleg Wizz Air-járatod indulásának időpontja. Indulási hely: Érkezési hely: Budapest - 2B terminál (BUD) Milánó Malpensa - 1-es terminál (MXP) "
+        "2027-01-19T06:00:00 2027-01-19T07:45:00 Kérjük, ne felejtsd el", [], ""),
+    "wizz_delay": wizz_delay("23:40", "01:25", "01/22/2027 01/23/2027"),
+    "wizz_delay_midnight": wizz_delay("00:20", "02:05", "01/23/2027 01/23/2027"),
+    "wizz_ad": ("noreply@wizzair.com", "Hasznos információk az ülőhelyekről", "Itt az idő az ülőhelyválasztásra Kedves Minta! 2027. 01. 19. 6:00", [], ""),
+    "ryanair": ("Itinerary@ryanair.com", "Ryanair Utazási segéd",
+        "myRyanair Rendeltetési hely:: Nürnberg Foglalási szám: QWE12X Az Ön járatának információja Nürnberg FR1234 Budapest - Nürnberg 08/02/2027 Indulás - 06:50 Érkezés - 08:15 (BUD) - (NUE) "
+        "Budapest FR1235 Nürnberg - Budapest 11/02/2027 Indulás - 16:45 Érkezés - 18:05 (NUE) - (BUD) Utas(ok): Úr MINTA JÁNOS ● Odaút: FR1234 Bizonylat: 12883.00 HUF", [], ""),
 }
