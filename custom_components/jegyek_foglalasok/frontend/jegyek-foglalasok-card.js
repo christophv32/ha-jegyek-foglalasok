@@ -147,7 +147,7 @@ class JegyekFoglalasokCard extends HTMLElement {
     const next = i.vege && i.vege.slice(0, 10) > i.kezd.slice(0, 10) ? "<sup>+1</sup>" : "";
     const body = i.tipus === "repulo" && i.honnan && i.hova
       ? `<div class="fly"><div><b>${esc(i.honnan)}</b><span>${clock(i.kezd)}</span></div>
-          <div class="line"><i></i><ha-icon icon="mdi:airplane"></ha-icon><i></i><em>${esc(i.jarat || (i.utvonal ? "átszállással" : ""))}</em></div>
+          <div class="line"><i></i><ha-icon icon="mdi:airplane"></ha-icon><i></i><em>${esc(i.jarat || (i.utvonal && !i.kozvetlen ? "átszállással" : ""))}</em></div>
           <div><b>${esc(i.hova)}</b><span>${i.vege ? clock(i.vege) + next : ""}</span></div></div>`
       : `<div class="n">${esc(i.cim)}</div><div class="d">${this._detail(i, name)}</div>`;
     return `<div class="tk ${i.tipus}" style="--a:${a};--b:${b}"><div class="stub">${stub}</div>
