@@ -31,7 +31,12 @@ class BookingBook:
             # delayed past midnight: the same flight, but on another day
             key = next((k for k, i in self.items.items() if i.get("jarat") == update["jarat"] and i.get("kod") == update["kod"] and _near(i, update)), key)
             update["id"] = key
+        if key not in self.items and update.get("tipus") == "szallas":
+            key = next((k for k, i in self.items.items() if _same_stay(i, update)), key)
+            update["id"] = key
         old = self.items.get(key)
+        if old and update.get("tipus") == "szallas" and not cancelled and not old.get("cim", "").endswith(update["cim"]):
+            del update["cim"]  # not every mail has the exact name
         if old and stamp < old["frissitve"]:
             for name, value in update.items():
                 old.setdefault(name, value)
@@ -56,6 +61,8 @@ class BookingBook:
             update = {k: v for k, v in update.items() if k not in ("kezd", "cim")}
         if update.get("hely") and update["hely"] in old.get("hely", ""):
             del update["hely"]  # the old one is more detailed
+        elif old.get("hely") and old["hely"] in update.get("hely", ""):
+            before["hely"] = update["hely"]  # only more detailed: not news
         old.update(update)
         old["frissitve"] = stamp
         # a gate or a hall that has just become known is news as well
@@ -110,6 +117,15 @@ class BookingBook:
 
 def _time(value: str) -> datetime:
     return datetime.fromisoformat(value)
+
+
+def _same_stay(one: dict[str, Any], other: dict[str, Any]) -> bool:
+    if one.get("tipus") != "szallas" or one.get("szolgaltato") != other.get("szolgaltato"):
+        return False
+    if one.get("kod") and one.get("kod") == other.get("kod"):
+        return True
+    names = one.get("cim", ""), other.get("cim", "")
+    return one["kezd"][:10] == other["kezd"][:10] and (names[0].endswith(names[1]) or names[1].endswith(names[0]))
 
 
 def _near(one: dict[str, Any], other: dict[str, Any]) -> bool:

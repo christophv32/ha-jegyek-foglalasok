@@ -320,12 +320,110 @@ def _ryanair(subject: str, text: str, when: datetime) -> list[dict[str, Any]]:
     return out
 
 
+_DAYS_ONLY = tuple(re.compile(d, re.I) for d in _DATES[:5])
+_HOURS = re.compile(r"[^\d]{0,14}(\d{1,2}:\d\d) ?([AP]M)?(?:[^\d]{1,10}(\d{1,2}:\d\d) ?([AP]M)?)?", re.I)
+
+
+def _hour(start: datetime, clock: str, half: str | None) -> datetime:
+    hour, minute = (int(x) for x in clock.split(":"))
+    if half:
+        hour = hour % 12 + (12 if half.upper() == "PM" else 0)
+    return start.replace(hour=hour, minute=minute)
+
+
+def _booking(subject: str, text: str, when: datetime) -> list[dict[str, Any]]:
+    code = _first(r"(?:visszaigazolás száma|visszaigazolási szám|confirmation(?: number)?|booking number)\s*:?\s*(\d{8,12})\b", text)
+    days = []
+    for label, latest in ((r"(?:Bejelentkezés|Check-in)\s*:?\s", False), (r"(?:Kijelentkezés|Check-out)\s*:?\s", True)):
+        day = None
+        for at in re.finditer(label, text):
+            near = text[at.end():at.end() + 34]
+            if found := next((m for m in (p.search(near) for p in _DAYS_ONLY) if m), None):
+                day = _moment(found, when.tzinfo)
+                hours = _HOURS.match(text[at.end() + found.end():])
+                if day and hours:
+                    day = _hour(day, hours[3], hours[4]) if latest and hours[3] else _hour(day, hours[1], hours[2])
+                break
+        days.append(day)
+    if not code or not all(days):  # the advertisements have dates too, but no number
+        return []
+    name = (
+        _first(r"(?:confirmed at|cancell?ed (?:for|at)) (.{2,90})$", subject)
+        or _first(r"(?:Köszönjük!|az Ön) (.{2,90}?)(?:-(?:beli|i|ban|ben))? foglalás", subject)
+        or _first(r"Készen áll (.{2,90}?) szálláshelyére", text)
+    )
+    return [{
+        "id": f"booking-{code}", "tipus": "szallas", "cim": name or "Booking.com szállás", "kezd": days[0], "vege": days[1], "kod": code,
+        "hely": _first(r"(?:Elhelyezkedés|Location) (.{5,120}?) (?:Telefon|Phone)\b", text, 0), "szolgaltato": "Booking.com",
+        "torolt": bool(re.search(r"cancell?ed|lemond|töröl|törlés", subject, re.I) or re.search(r"\b(?:has been|successfully) cancell?ed", text[:600])),
+    }]
+
+
+_MD = rf"(?:(?P<d>\d{{1,2}})\.? (?P<mn>{_M})\b\.?|(?P<mn2>{_M})\.? (?P<d2>\d{{1,2}})\b\.?)"
+_AIRBNB_STAY = re.compile(
+    rf"(?:Check-in|Bejelentkezés) (?:[^\d ]{{2,10}},? )?{_MD}(?P<h1>.{{0,24}}?) (?:Check-?out|Kijelentkezés) (?:[^\d ]{{2,10}},? )?"
+    + _MD.replace("<d", "<e").replace("<mn", "<en") + r"(?P<h2>.{0,16})", re.I
+)
+_AIRBNB_CANCELLED = re.compile(
+    rf"Reservation cancell?ed (?P<t>(?:(?!Reservation cancell?ed).){{3,90}}?) (?:(?P<d>\d{{1,2}})(?: (?P<mn>{_M}))? ?[–-] ?\d{{1,2}} (?P<mnx>{_M})|(?P<mn2>{_M}) (?P<d2>\d{{1,2}}) ?[–-])\b", re.I
+)
+
+
+def _next_day(day: str, month: str, after: datetime) -> datetime | None:
+    """These mails have no year in them."""
+    for year in (after.year, after.year + 1):
+        try:
+            found = datetime(year, _MONTHS[month.lower()], int(day), tzinfo=after.tzinfo)
+        except (KeyError, ValueError):
+            continue
+        if found > after - timedelta(days=3):
+            return found
+    return None
+
+
+def _airbnb(subject: str, text: str, when: datetime) -> list[dict[str, Any]]:
+    if re.match(r"re:", subject, re.I):  # messages of the host
+        return []
+    if re.search(r"cancell?ed", subject, re.I):
+        gone = _AIRBNB_CANCELLED.search(text)
+        start = _next_day(gone["d"] or gone["d2"], gone["mn"] or gone["mnx"] or gone["mn2"], when) if gone else None
+        if not start:
+            return []
+        return [{"id": f"airbnb-{slug(gone['t'])}-{start:%Y%m%d}", "tipus": "szallas", "cim": gone["t"], "kezd": start, "szolgaltato": "Airbnb", "torolt": True}]
+    stay = _AIRBNB_STAY.search(text)
+    if not stay or not re.search(r"confirmed|reminder|all set|almost time|visszaigazol|megerősít|emlékeztet", f"{subject} {text[:300]}", re.I):
+        return []
+    start = _next_day(stay["d"] or stay["d2"], stay["mn"] or stay["mn2"], when)
+    end = _next_day(stay["e"] or stay["e2"], stay["en"] or stay["en2"], start) if start else None
+    if not start or not end:
+        return []
+    if hours := _HOURS.match(stay["h1"]):
+        start = _hour(start, hours[1], hours[2])
+    if hours := _HOURS.match(stay["h2"]):
+        end = _hour(end, hours[1], hours[2])
+    title = _first(
+        r"(?:.*\ball set for |.*\btrip to [^.]{2,60}\. )(.{3,140}?) (?:Entire|Private|Shared|Hotel|Room)\b[\w /-]{0,25}? ?hosted by", text[:stay.start()]
+    )
+    # "all set for Rome <name>": the town is in the subject, or the sentence is there twice
+    town = _first(r"confirmed for (.{2,50})$", subject) or _first(r"all set for (.{2,50}?) You.{1,2}re all set for \1 ", text)
+    if town and title.startswith(town + " "):
+        title = title[len(town) + 1:]
+    title = title or "Airbnb szállás"
+    return [{
+        "id": f"airbnb-{slug(title)}-{start:%Y%m%d}", "tipus": "szallas", "cim": title, "kezd": start, "vege": end, "szolgaltato": "Airbnb",
+        "hely": _first(r"\b(?:Address|Cím) (.{5,110}?)(?: (?:Get directions|View|Show|Guests|Útvonal|Vendégek)\b|$)", text[stay.start("h2"):], 0),
+        "kod": _first(r"\b(?:Reservation|Confirmation) code:? ([A-Z0-9]{8,12})\b", text, 0),
+    }]
+
+
 _RULES = (
     (("swiss.com", "lufthansa.com", "austrian.com", "brusselsairlines.com"), _lufthansa_group),
     (("interticket.com", "interticket.hu", "jegy.hu"), _jegyhu),
     (("trenitalia.it", "trenitalia.com"), _trenitalia),
     (("wizzair.com",), _wizzair),
     (("ryanair.com",), _ryanair),
+    (("booking.com",), _booking),
+    (("airbnb.com", "airbnb.hu"), _airbnb),
 )
 
 
@@ -431,6 +529,8 @@ def parse_mail(
     items += parse_schema(page, zone)
     rule = _rule(sender)
     texts = rule(subject, text, when) if rule else [] if items else _generic(sender, subject, text, when)
+    if any(more["tipus"] == "szallas" for more in texts):
+        items = [item for item in items if item["tipus"] != "szallas"]  # the text of these has more
     for more in texts:
         for item in items:
             same_flight = item.get("jarat") and item.get("jarat") == more.get("jarat")
